@@ -248,7 +248,7 @@ const lacking=()=>items.filter(x=>!x.tmdb&&!x.nf);
 function render(){
   try{localStorage.setItem('wl-f2',JSON.stringify({...F,q:''}))}catch{}
   const L=shown(),todo=items.filter(x=>x.status!=='seen').length;
-  if(ready)$('sum').textContent=`${todo} por ver · ${items.length-todo} ${items.length-todo===1?'vista':'vistas'}`;
+  if(ready)$('sum').textContent=`${todo} por ver`;
   for(const b of $('seg').children)b.setAttribute('aria-pressed',b.dataset.s===F.s);
   $('sort').value=F.sort;$('bF').textContent='Filtros'+(nF()?` (${nF()})`:'');$('bF').setAttribute('aria-expanded',F.open);
   $('bRnd').disabled=!L.length;panel();
@@ -495,7 +495,7 @@ $('q').value='';render();
   $('fLog').onsubmit=async e=>{e.preventDefault();$('lM').textContent='Entrando…';const{error}=await sb.auth.signInWithPassword({email:$('l-mail').value.trim(),password:$('l-pass').value});if(error){$('lM').textContent='Correo o contraseña incorrectos, o no hay conexión.';return}$('dLog').close();$('dLog').remove();load().catch(bad)};
   const{data}=await sb.auth.getSession();if(!data.session){$('sum').textContent='Entra para ver tu lista';return $('dLog').showModal()}$('dLog').remove();await load()})().catch(bad);
 /* versión: al publicar un cambio, subir este número y el de version.json */
-const VER=11;
+const VER=12;
 async function fresh(){try{if(!location.protocol.startsWith('http')||document.querySelector('dialog[open]:not(#dLog)')||busy)return;const v=(await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v;
   if(!(v>VER)||sessionStorage.getItem('wl-v')===String(v))return;sessionStorage.setItem('wl-v',v);await fetch(location.href.split('#')[0],{cache:'reload'});location.reload()}catch{}}
 fresh();
