@@ -139,7 +139,8 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;flex:none;accent-color:
 .act button[aria-pressed=true]{background:var(--ink);color:#1c0a11}
 .off{display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px 12px;align-items:center;margin-bottom:10px}
 .off span{color:var(--soft);font-size:15px}.off div{display:flex;flex-wrap:wrap;gap:8px}
-.off div span{display:flex;align-items:center;gap:7px;color:var(--ink);background:var(--panel);border-radius:10px;padding-right:10px;min-height:42px}.off img{width:42px;height:42px;border-radius:10px;display:block}
+.off div span{display:flex;align-items:center;gap:7px;color:var(--ink);background:var(--panel);border-radius:10px;padding-right:10px;min-height:42px}a.stre{display:inline-flex;align-items:center;gap:9px;min-height:46px;padding:2px 14px 2px 4px;border-radius:10px;background:var(--panel);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}a.stre img{width:40px;height:40px;object-fit:contain;display:block}
+.off img{width:42px;height:42px;border-radius:10px;display:block}
 .fi dl{display:grid;grid-template-columns:minmax(96px,auto) minmax(0,1fr);gap:8px 16px;margin:0}.fi dt{color:var(--soft)}.fi dd{margin:0}
 .lk{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--acc)}.lk:focus-visible{outline:3px solid var(--acc)}
 .rail{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x proximity}
@@ -312,7 +313,7 @@ $('cres').onclick=async e=>{const b=e.target.closest('button');if(!b)return;cons
 const FC=new Map(),PC=new Map(),memo=async(M,k,f)=>{if(!M.has(k)){if(M.size>60)M.delete(M.keys().next().value);M.set(k,await f())}return M.get(k)};
 const im=(q,w)=>/^\/[\w.-]+$/.test(q||'')?`https://image.tmdb.org/t/p/${w}${q}`:'';
 const dur=n=>n?`${n>=60?Math.floor(n/60)+' h ':''}${n%60?n%60+' min':''}`.trim():'',dec=v=>String(v).replace('.',',');
-const full=(t,id)=>memo(FC,t+id,async()=>{const tv=t==='tv',d=await tm(`/${tv?'tv':'movie'}/${id}`,{append_to_response:`${tv?'aggregate_credits,content_ratings':'release_dates'},credits,external_ids,watch/providers,videos,recommendations`,include_video_language:'es,en'});
+const full=(t,id)=>memo(FC,t+id,async()=>{const tv=t==='tv',d=await tm(`/${tv?'tv':'movie'}/${id}`,{append_to_response:`${tv?'aggregate_credits,content_ratings':'release_dates'},credits,external_ids,watch/providers,videos,recommendations,translations`,include_video_language:'es,en'});
   if(!d.overview)try{d.overview=(await tm(`/${tv?'tv':'movie'}/${id}`,{language:'en-US'})).overview;d.ovEn=!!d.overview}catch{}return d});
 let ST=[],fr=0;
 function go(v){if(ST.length)ST.at(-1).y=$('dFi').scrollTop;ST.push(v);show(0)}
@@ -332,6 +333,10 @@ const face=(q,sub)=>{const u=im(q.profile_path,'w185');return `<button class="mi
 const who=L=>L.map(q=>`<button class="lk" data-p="${q.id}">${esc(q.name)}</button>`).join(', ');
 const rateO=v=>'<option value="">Sin nota</option>'+Array.from({length:10},(_,i)=>(i+1)/2).map(n=>`<option value="${n}" ${n===v?'selected':''}>${dec(n)} de 5</option>`).join('');
 function acts(x){return x?`<button data-a="del" aria-pressed="true">En tu lista</button><button data-a="seen" aria-pressed="${x.status==='seen'}">${x.status==='seen'?'Vista':'Marcar vista'}</button>${x.status==='seen'?`<select id="fRate" aria-label="Tu nota">${rateO(x.rating)}</select>`:`<select id="fPrio" aria-label="Prioridad">${['Prioridad normal','Prioridad alta','Imprescindible'].map((t,i)=>`<option value="${i}" ${i===(x.prio||0)?'selected':''}>${t}</option>`).join('')}</select>`}`:'<button data-a="add" class="main">Añadir a mi lista</button><button data-a="addseen">Ya la he visto</button>'}
+const STI='https://raw.githubusercontent.com/Stremio/stremio-web/6396c4ca9a843a27a15459abc8bcca665d8f59b8/assets/images/icon.png';
+const stre=q=>`<div class="off"><span>Buscar en</span><div><a class="stre" href="stremio:///search?search=${encodeURIComponent(q)}" aria-label="Buscar ${esc(q)} en Stremio"><img src="${STI}" alt="" onerror="this.remove()">Stremio</a></div></div>`;
+/* Stremio cataloga por el título inglés; si no lo hay, vale el original o el español */
+const enT=(d,c)=>{const t=(d.translations?.translations||[]).filter(z=>z.iso_639_1==='en').sort((a,b)=>(b.iso_3166_1==='US')-(a.iso_3166_1==='US')).map(z=>z.data?.title||z.data?.name).find(Boolean);return t||(/^[\p{Script=Latin}\p{N}\p{P}\p{S}\s]+$/u.test(c.intl)&&c.intl)||c.title};
 const mine=x=>x?`<h3>Tus notas</h3>${x.status==='seen'?`<label style="max-width:220px;margin-bottom:10px">Fecha en que la viste<input id="fDate" type="date" value="${esc(x.date||'')}"></label>`:''}<textarea id="fNote" rows="2" aria-label="Tus notas" placeholder="Quién te la recomendó, qué te pareció…">${esc(x.notes||'')}</textarea>`:'';
 function cur(){const v=ST.at(-1);return v?.k==='x'?get(v.item):v?.k==='t'?has({tmdb:v.id,type:v.type}):null}
 function drawT(v,d){const tv=v.type==='tv',c=toItem(d,v.type),x=cur(),W=d['watch/providers']?.results?.ES||{};
@@ -345,7 +350,7 @@ function drawT(v,d){const tv=v.type==='tv',c=toItem(d,v.type),x=cur(),W=d['watch
   const bk=im(d.backdrop_path,'w1280'),po=im(d.poster_path,'w342'),R=x?.imdbR||c.imdbR;
   $('fB').innerHTML=`<div class="hero${bk?'':' no'}"${bk?` style="background-image:url(${bk})"`:''}></div><div class="fi"><div class="hd">${po?`<img src="${po}" alt="">`:`<div class="np" style="${look(c)}">${esc(c.title)}</div>`}<div><h2>${esc(c.title)}</h2>${c.intl&&c.intl!==c.title?`<p>${esc(c.intl)}</p>`:''}<p class="k">${[c.year,dur(c.runtime),age&&(/^\d+$/.test(age)?'+'+age:age)].filter(Boolean).map(esc).join(' · ')}</p><p class="k">${[R&&`IMDb ${dec(R)}`,c.vote&&`TMDB ${dec(c.vote)}`].filter(Boolean).join(' · ')}</p></div></div>
   <div class="row act" id="fAct">${acts(x)}</div>
-  <h3>Dónde verla</h3>${off||'<p>Ahora mismo no consta en ninguna plataforma en España.</p>'}<p class="hint">${/^https:\/\/www\.themoviedb\.org\//.test(W.link||'')?`<a href="${esc(W.link)}" target="_blank" rel="noopener">Ver enlaces a las plataformas</a> · `:''}Datos de JustWatch</p>
+  <h3>Dónde verla</h3>${off||'<p>Ahora mismo no consta en ninguna plataforma en España.</p>'}${stre(enT(d,c))}<p class="hint">${/^https:\/\/www\.themoviedb\.org\//.test(W.link||'')?`<a href="${esc(W.link)}" target="_blank" rel="noopener">Ver enlaces a las plataformas</a> · `:''}Datos de JustWatch</p>
   <h3>Sinopsis</h3><p>${esc(d.overview||'Sin sinopsis.')}${d.ovEn?' <span class="hint">(Solo disponible en inglés)</span>':''}</p>
   ${cr.length?`<h3>Reparto</h3><div class="rail">${cr.slice(0,30).map(q=>face(q,q.character)).join('')}</div>`:''}
   <h3>Información</h3><dl>${dl.map(z=>`<dt>${z[0]}</dt><dd>${z[1]}</dd>`).join('')}</dl>
@@ -353,7 +358,7 @@ function drawT(v,d){const tv=v.type==='tv',c=toItem(d,v.type),x=cur(),W=d['watch
   <div id="fMine">${mine(x)}</div>
   ${rec.length?`<h3>También te puede gustar</h3><div class="rail">${rec.slice(0,20).map(z=>mini(z,[z.year,z.type==='tv'?'Serie':''].filter(Boolean).join(' · '))).join('')}</div>`:''}
   <div class="row" style="margin-top:28px">${c.imdb?`<a class="btn" target="_blank" rel="noopener" href="https://www.imdb.com/title/${c.imdb}/">IMDb</a>`:''}${tv?'':`<a class="btn" target="_blank" rel="noopener" href="https://letterboxd.com/tmdb/${c.tmdb}">Letterboxd</a>`}<a class="btn" target="_blank" rel="noopener" href="https://www.justwatch.com/es/buscar?q=${encodeURIComponent(c.title)}">JustWatch</a>${x?'<button data-a="other">No es este título</button>':''}</div><div id="fSw"></div></div>`}
-function drawX(v){const x=get(v.item);if(!x)return $('dFi').close();$('fB').innerHTML=`<div class="fi" style="padding-top:70px"><h2>${esc(x.title)}${x.year?` (${x.year})`:''}</h2><p>Este título todavía no tiene ficha. Búscalo y elige el correcto.</p><div class="row act" id="fAct">${acts(x)}</div><div id="fMine">${mine(x)}</div><div id="fSw"></div></div>`;swap(x)}
+function drawX(v){const x=get(v.item);if(!x)return $('dFi').close();$('fB').innerHTML=`<div class="fi" style="padding-top:70px"><h2>${esc(x.title)}${x.year?` (${x.year})`:''}</h2><p>Este título todavía no tiene ficha. Búscalo y elige el correcto.</p><div class="row act" id="fAct">${acts(x)}</div><h3>Dónde verla</h3>${stre(x.intl||x.title)}<div id="fMine">${mine(x)}</div><div id="fSw"></div></div>`;swap(x)}
 function swap(x){$('fSw').innerHTML=`<h3>Buscar el título correcto</h3><form id="fsF" class="row"><input id="fsQ" style="flex:1 1 200px" aria-label="Título original o enlace de IMDb" value="${esc(x.title)}"><button class="main">Buscar</button></form><p id="fsM" class="hint" role="status">Prueba con el título original o pega el enlace de IMDb.</p><div id="cand"></div>`;
   let L=[];$('fsF').onsubmit=async e=>{e.preventDefault();$('fsM').textContent='Buscando…';try{L=(await search({title:$('fsQ').value.trim()})).L.slice(0,12);$('fsM').textContent=L.length?'Elige el correcto.':'Sin resultados.';$('cand').innerHTML=L.map((c,i)=>`<button data-i="${i}">${pic(c,'w92')?`<img src="${pic(c,'w92')}" alt="">`:''}<span><b>${esc(c.title)}</b>${c.year?` (${c.year})`:''}${c.type==='tv'?' · Serie':''}${c.orig!==c.title?'<br>'+esc(c.orig):''}</span></button>`).join('')}catch(e){$('fsM').textContent=tErr(e)}};
   $('cand').onclick=async e=>{const b=e.target.closest('button'),c=b&&L[b.dataset.i];if(!c)return;const o=has(c);if(o&&o.id!==x.id){$('fsM').textContent='Ese título ya está en tu lista.';return}
@@ -488,7 +493,7 @@ $('q').value='';render();
   $('fLog').onsubmit=async e=>{e.preventDefault();$('lM').textContent='Entrando…';const{error}=await sb.auth.signInWithPassword({email:$('l-mail').value.trim(),password:$('l-pass').value});if(error){$('lM').textContent='Correo o contraseña incorrectos, o no hay conexión.';return}$('l-pass').value='';$('dLog').close();load().catch(bad)};
   const{data}=await sb.auth.getSession();if(!data.session){$('sum').textContent='Entra para ver tu lista';return $('dLog').showModal()}await load()})().catch(bad);
 /* versión: al publicar un cambio, subir este número y el de version.json */
-const VER=5;
+const VER=6;
 async function fresh(){try{if(!location.protocol.startsWith('http')||document.querySelector('dialog[open]:not(#dLog)')||busy)return;const v=(await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v;
   if(!(v>VER)||sessionStorage.getItem('wl-v')===String(v))return;sessionStorage.setItem('wl-v',v);await fetch(location.href.split('#')[0],{cache:'reload'});location.reload()}catch{}}
 fresh();
