@@ -487,6 +487,12 @@ $('q').value='';render();
   $('dLog').oncancel=e=>e.preventDefault();
   $('fLog').onsubmit=async e=>{e.preventDefault();$('lM').textContent='Entrando…';const{error}=await sb.auth.signInWithPassword({email:$('l-mail').value.trim(),password:$('l-pass').value});if(error){$('lM').textContent='Correo o contraseña incorrectos, o no hay conexión.';return}$('l-pass').value='';$('dLog').close();load().catch(bad)};
   const{data}=await sb.auth.getSession();if(!data.session){$('sum').textContent='Entra para ver tu lista';return $('dLog').showModal()}await load()})().catch(bad);
+/* versión: al publicar un cambio, subir este número y el de version.json */
+const VER=5;
+async function fresh(){try{if(!location.protocol.startsWith('http')||document.querySelector('dialog[open]:not(#dLog)')||busy)return;const v=(await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v;
+  if(!(v>VER)||sessionStorage.getItem('wl-v')===String(v))return;sessionStorage.setItem('wl-v',v);await fetch(location.href.split('#')[0],{cache:'reload'});location.reload()}catch{}}
+fresh();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready&&!busy&&!document.querySelector('dialog[open]'))load().catch(()=>{})});
 }
 </script>
