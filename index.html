@@ -38,7 +38,7 @@ header button.main{background:var(--acc);border-color:var(--acc)}
 <header><div class="wrap">
 <div class="top"><div><h1>Mi watchlist</h1><p id="sum">Cargando tu lista…</p></div>
 <div class="row"><button id="bAdd" class="main" disabled>Añadir</button><button id="bImp" disabled>Importar</button><button id="bExp" disabled>Exportar</button><button id="bSet" disabled>Ajustes</button></div></div>
-<input id="q" type="search" placeholder="Busca una película o serie" aria-label="Buscar en tu lista y en el catálogo">
+<input id="q" type="search" name="buscar" autocomplete="off" placeholder="Busca una película o serie" aria-label="Buscar en tu lista y en el catálogo">
 </div></header>
 <style>
 #bar{padding-block:14px}
@@ -108,6 +108,7 @@ header button.main{background:var(--acc);border-color:var(--acc)}
 <div id="toast" role="status" hidden><span id="tT"></span><button id="tB">Deshacer</button></div>
 <style>
 dialog{width:min(620px,calc(100vw - 20px));max-height:92dvh;overflow:auto;border:0;border-radius:14px;background:var(--panel);color:var(--ink);padding:20px}
+.oc:not(:focus){-webkit-text-security:disc}
 dialog::backdrop{background:#0009}
 dialog h2{font-size:32px;margin-bottom:12px}
 .f{display:grid;grid-template-columns:1fr 1fr;gap:12px}.f .w{grid-column:1/-1}
@@ -168,9 +169,9 @@ button.play span{background:#1c0a11e6;padding:10px 18px;border-radius:8px}
 <dialog id="dEx"><h2>Exportar</h2><div id="exB"></div><p id="exM" role="status"></p><textarea id="exT" rows="6" readonly hidden aria-label="Contenido exportado"></textarea>
 <div class="row end"><button data-x>Cerrar</button></div></dialog>
 <dialog id="dSet"><h2>Ajustes</h2>
-<label>Clave de TMDB (token de lectura o clave API)<input id="k-tmdb" type="password" autocomplete="off"></label>
+<label>Clave de TMDB (token de lectura o clave API)<input id="k-tmdb" class="oc" type="text" name="api-tmdb" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
 <p class="hint">Gratuita para uso personal. Se pide en <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org/settings/api</a>.</p>
-<label>Clave de OMDb, opcional, para ver la nota de IMDb<input id="k-omdb" type="password" autocomplete="off"></label>
+<label>Clave de OMDb, opcional, para ver la nota de IMDb<input id="k-omdb" class="oc" type="text" name="api-omdb" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
 <p class="hint">Se pide en <a href="https://www.omdbapi.com/apikey.aspx" target="_blank" rel="noopener">omdbapi.com</a>.</p>
 <p id="kM" role="status"></p>
 <div class="row"><button id="kSave" class="main">Guardar claves</button><button id="kProv">Actualizar plataformas</button><button id="kOut" hidden>Cerrar sesión</button></div>
@@ -394,7 +395,7 @@ async function run(L,label,fn){busy=true;stop=false;let n=0,err=null,i=0;$('note
 const match=async x=>{const{L,exact}=await search(x),cur=get(x.id);if(!cur)return;if(!L.length)return put({...cur,nf:true});const d=await detail(L[0]),c=get(x.id);if(c)await put({...c,...d,title:exact?d.title:c.title,nf:false})};
 $('noteB').onclick=()=>{if(busy){stop=true;$('noteB').disabled=true;return}if(nMode==='key')return openSet();run(lacking(),'Buscando fichas',match)};
 function openSet(){$('k-tmdb').value=KEYS.tmdb||'';$('k-omdb').value=KEYS.omdb||'';$('kM').textContent='';$('kOut').hidden=!api.out;$('kProv').disabled=busy||!items.some(x=>x.tmdb);$('dSet').showModal()}
-$('bSet').onclick=openSet;
+$('bSet').onclick=openSet;$('dSet').addEventListener('close',()=>{$('k-tmdb').value=$('k-omdb').value=''});
 $('kSave').onclick=async()=>{const K={tmdb:$('k-tmdb').value.trim(),omdb:$('k-omdb').value.trim()},old=KEYS;KEYS=K;$('kM').textContent='Comprobando…';try{if(K.tmdb)await tm('/configuration');await api.keys(K);$('kM').textContent='Guardadas.';tried=false;render();auto();catq()}catch(e){KEYS=old;$('kM').textContent=e?.code?tErr(e):'No se han podido guardar.'}};
 $('kProv').onclick=()=>{$('dSet').close();run(items.filter(x=>x.tmdb&&x.status!=='seen'),'Actualizando plataformas',async x=>{const d=await detail(x),c=get(x.id);if(c)await put({...c,platforms:d.platforms,provAt:d.provAt,vote:d.vote,imdbR:d.imdbR||c.imdbR||null})})};
 $('kOut').onclick=()=>api.out().then(()=>location.reload());
@@ -488,13 +489,13 @@ async function load(){const d=await api.load();items=d.items.filter(x=>typeof x.
 let tried=false;const auto=()=>{if(!tried&&KEYS.tmdb&&!busy&&lacking().length){tried=true;run(lacking(),'Buscando fichas',match)}};
 const bad=()=>{$('sum').textContent='No se ha podido cargar tu lista. Comprueba la conexión y vuelve a abrir la página.'};
 $('q').value='';render();
-(async()=>{const C=window.CFG||{};if(!C.URL||!C.KEY){api=local;return load()}
+(async()=>{const C=window.CFG||{};if(!C.URL||!C.KEY){$('dLog').remove();api=local;return load()}
   const sb=window.supabase.createClient(C.URL,C.KEY,{auth:{storageKey:'wl-auth'}});api=remote(sb);
   $('dLog').oncancel=e=>e.preventDefault();
-  $('fLog').onsubmit=async e=>{e.preventDefault();$('lM').textContent='Entrando…';const{error}=await sb.auth.signInWithPassword({email:$('l-mail').value.trim(),password:$('l-pass').value});if(error){$('lM').textContent='Correo o contraseña incorrectos, o no hay conexión.';return}$('l-pass').value='';$('dLog').close();load().catch(bad)};
-  const{data}=await sb.auth.getSession();if(!data.session){$('sum').textContent='Entra para ver tu lista';return $('dLog').showModal()}await load()})().catch(bad);
+  $('fLog').onsubmit=async e=>{e.preventDefault();$('lM').textContent='Entrando…';const{error}=await sb.auth.signInWithPassword({email:$('l-mail').value.trim(),password:$('l-pass').value});if(error){$('lM').textContent='Correo o contraseña incorrectos, o no hay conexión.';return}$('dLog').close();$('dLog').remove();load().catch(bad)};
+  const{data}=await sb.auth.getSession();if(!data.session){$('sum').textContent='Entra para ver tu lista';return $('dLog').showModal()}$('dLog').remove();await load()})().catch(bad);
 /* versión: al publicar un cambio, subir este número y el de version.json */
-const VER=10;
+const VER=11;
 async function fresh(){try{if(!location.protocol.startsWith('http')||document.querySelector('dialog[open]:not(#dLog)')||busy)return;const v=(await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v;
   if(!(v>VER)||sessionStorage.getItem('wl-v')===String(v))return;sessionStorage.setItem('wl-v',v);await fetch(location.href.split('#')[0],{cache:'reload'});location.reload()}catch{}}
 fresh();
