@@ -27,26 +27,26 @@ label{display:block;font-size:14px;color:var(--soft)}
 <body>
 <style>
 header{background:var(--red);padding:18px 0 16px}
-header .top{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+header .top{display:flex;justify-content:space-between;align-items:start;gap:12px}
+#bGear{position:relative;flex:none;width:48px;height:48px;padding:0;border-radius:50%}#gDot{position:absolute;top:2px;right:2px;width:13px;height:13px;border-radius:50%;background:var(--acc);border:2px solid var(--red)}
 h1{font-size:clamp(38px,8vw,52px)}
 #sum{margin:2px 0 0;font-weight:600}
 header button{background:#8f0a20;border-color:#8f0a20}
-header button.main{background:var(--acc);border-color:var(--acc)}
 #q{margin-top:14px;background:#fff;color:#1c0a11;border:0;font-size:17px;min-height:48px}
 #q::placeholder{color:#6d4a52}
 </style>
 <header><div class="wrap">
 <div class="top"><div><h1>Mi watchlist</h1><p id="sum">Cargando tu lista…</p></div>
-<div class="row"><button id="bAdd" class="main" disabled>Añadir</button><button id="bImp" disabled>Importar</button><button id="bExp" disabled>Exportar</button><button id="bSet" disabled>Ajustes</button></div></div>
+<button id="bGear" disabled aria-label="Ajustes y filtros" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M10.08 4.85L10.32 1.94L13.68 1.94L13.92 4.85L15.70 5.59L17.92 3.70L20.30 6.08L18.41 8.30L19.15 10.08L22.06 10.32L22.06 13.68L19.15 13.92L18.41 15.70L20.30 17.92L17.92 20.30L15.70 18.41L13.92 19.15L13.68 22.06L10.32 22.06L10.08 19.15L8.30 18.41L6.08 20.30L3.70 17.92L5.59 15.70L4.85 13.92L1.94 13.68L1.94 10.32L4.85 10.08L5.59 8.30L3.70 6.08L6.08 3.70L8.30 5.59Z"/><circle cx="12" cy="12" r="3.2"/></svg><i id="gDot" hidden></i></button></div>
 <input id="q" type="search" name="buscar" autocomplete="off" placeholder="Busca una película o serie" aria-label="Buscar en tu lista y en el catálogo">
 </div></header>
 <style>
-#bar{padding-block:14px}
+#act{padding-top:14px;justify-content:space-between}#act button{min-height:40px;padding:5px 14px}
+main{padding-top:16px}
 .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{border:0;border-radius:0;background:none;padding:8px 13px}
 .seg button[aria-pressed=true]{background:var(--ink);color:#1c0a11}
-#sort{width:auto;max-width:190px}
-#pan{background:var(--panel);border-radius:12px;padding:16px;margin-bottom:16px}
+#pan{padding-top:18px}
 #pan h3{font-size:15px;margin:14px 0 6px}#pan h3:first-child{margin-top:0}
 #pan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px 32px;align-items:start}
 #pan .ft{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:6px}#pan h3{margin:0}#pan output{font-weight:600;color:var(--acc)}
@@ -70,13 +70,7 @@ header button.main{background:var(--acc);border-color:var(--acc)}
 #note p{margin:0;flex:1 1 240px}
 </style>
 <div class="wrap">
-<div id="bar" class="row">
-<div class="seg" id="seg" role="group" aria-label="Estado"><button data-s="todo">Por ver</button><button data-s="seen">Vistas</button><button data-s="all">Todas</button></div>
-<button id="bF" aria-expanded="false" aria-controls="pan">Filtros</button>
-<button id="bRnd">Elige por mí</button>
-<select id="sort" aria-label="Ordenar por"><option value="added">Añadidas hace poco</option><option value="prio">Prioridad</option><option value="title">Título</option><option value="new">Más recientes</option><option value="old">Más antiguas</option><option value="short">Más cortas</option><option value="imdb">Mejor valoradas</option><option value="rate">Mi nota</option></select>
-</div>
-<section id="pan" hidden aria-label="Filtros"></section>
+<div id="act" class="row" hidden><span id="actT"></span><button id="actB">Quitar</button></div>
 <div id="note" hidden><p id="noteT"></p><div class="row"><button id="noteB" class="main"></button></div></div>
 <style>
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 12px;padding-bottom:20px}
@@ -159,6 +153,18 @@ button.play span{background:#1c0a11e6;padding:10px 18px;border-radius:8px}
 #cand{display:grid;gap:6px;margin-top:10px}#cand button{justify-content:start;text-align:left;font-weight:400}#cand img{width:40px;height:60px;object-fit:cover;border-radius:3px;flex:none}
 </style>
 <dialog id="dFi" aria-label="Ficha"><div id="fTop"><button id="fBack">Volver</button><button data-x>Cerrar</button></div><div id="fB"></div></dialog>
+<style>
+#dMenu .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}#dMenu h2{margin:0}
+#dMenu .mi{margin-top:16px}#dMenu .mi>span,#dMenu .mi>label{display:block;font-size:15px;color:var(--soft);margin-bottom:6px}
+#dMenu .seg button{flex:1}#sort{width:100%}#bF{width:100%;justify-content:space-between}
+#bF::after{content:"";width:9px;height:9px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-3px,-3px)}#bF[aria-expanded=true]::after{transform:rotate(225deg) translate(-3px,-3px)}
+#mOps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:20px;padding-top:20px;border-top:1px solid var(--line)}
+</style>
+<dialog id="dMenu" aria-label="Ajustes y filtros"><div class="top"><h2>Ajustes</h2><button data-x>Cerrar</button></div>
+<div class="mi"><span>Mostrar</span><div class="seg" id="seg" role="group" aria-label="Estado"><button data-s="todo">Por ver</button><button data-s="seen">Vistas</button><button data-s="all">Todas</button></div></div>
+<div class="mi"><label for="sort">Ordenar por</label><select id="sort" aria-label="Ordenar por"><option value="added">Añadidas hace poco</option><option value="prio">Prioridad</option><option value="title">Título</option><option value="new">Más recientes</option><option value="old">Más antiguas</option><option value="short">Más cortas</option><option value="imdb">Mejor valoradas</option><option value="rate">Mi nota</option></select></div>
+<div class="mi"><button id="bF" aria-expanded="false" aria-controls="pan">Filtros</button><section id="pan" hidden aria-label="Filtros"></section></div>
+<div id="mOps"><button id="bRnd">Elige por mí</button><button id="bImp">Importar</button><button id="bExp">Exportar</button><button id="bSet">Claves y sesión</button></div></dialog>
 <dialog id="dIm"><h2>Importar</h2>
 <p class="hint">Vale la página de tu lista de JustWatch guardada como .html o .mht, un CSV de Letterboxd o IMDb, o una copia .json de esta aplicación.</p>
 <label>Archivos<input id="i-file" type="file" multiple></label>
@@ -168,7 +174,7 @@ button.play span{background:#1c0a11e6;padding:10px 18px;border-radius:8px}
 <div class="row end"><button data-x>Cerrar</button><button id="iGo" class="main" hidden></button></div></dialog>
 <dialog id="dEx"><h2>Exportar</h2><div id="exB"></div><p id="exM" role="status"></p><textarea id="exT" rows="6" readonly hidden aria-label="Contenido exportado"></textarea>
 <div class="row end"><button data-x>Cerrar</button></div></dialog>
-<dialog id="dSet"><h2>Ajustes</h2>
+<dialog id="dSet"><h2>Claves y sesión</h2>
 <label>Clave de TMDB (token de lectura o clave API)<input id="k-tmdb" class="oc" type="text" name="api-tmdb" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
 <p class="hint">Gratuita para uso personal. Se pide en <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org/settings/api</a>.</p>
 <label>Clave de OMDb, opcional, para ver la nota de IMDb<input id="k-omdb" class="oc" type="text" name="api-omdb" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
@@ -252,6 +258,7 @@ function render(){
   for(const b of $('seg').children)b.setAttribute('aria-pressed',b.dataset.s===F.s);
   $('sort').value=F.sort;$('bF').textContent='Filtros'+(nF()?` (${nF()})`:'');$('bF').setAttribute('aria-expanded',F.open);
   $('bRnd').disabled=!L.length;panel();
+  const nf=nF(),fx=[F.s==='seen'?'Vistas':F.s==='all'?'Todas':'',nf?`${nf} ${nf===1?'filtro':'filtros'}`:''].filter(Boolean);$('act').hidden=!ready||!fx.length;$('gDot').hidden=!fx.length;$('actT').textContent=`${fx.join(' · ')} · ${L.length} ${L.length===1?'título':'títulos'}`;
   $('grid').innerHTML=L.slice(0,max).map(card).join('');$('more').hidden=L.length<=max;
   const em=ready&&!L.length&&!(F.q&&KEYS.tmdb&&items.length);$('empty').hidden=!em;
   if(em){const none=!items.length;$('eT').textContent=none?'Tu lista está vacía':'No hay nada con esa búsqueda';
@@ -303,7 +310,7 @@ async function detail(c){const x=toItem(await tm(`/${c.type==='tv'?'tv':'movie'}
 let CR=[],cn=5,ct=0,cs=0;const has=c=>items.find(x=>x.tmdb===c.tmdb&&(x.type==='tv'?'tv':'film')===c.type);
 function drawCat(){$('cres').innerHTML=CR.slice(0,cn).map((c,i)=>{const h=has(c);return `<div><button class="o" data-o="${i}">${pic(c,'w92')?`<img src="${pic(c,'w92')}" alt="">`:'<i></i>'}<span><b>${esc(c.title)}</b><small>${[c.year,c.type==='tv'?'Serie':'Película',c.orig!==c.title?c.orig:''].filter(Boolean).map(esc).join(' · ')}</small></span></button><button data-add="${i}" class="${h?'':'main'}" ${h?'disabled':''} aria-label="Añadir ${esc(c.title)}">${h?(h.status==='seen'?'Vista':'En tu lista'):'Añadir'}</button></div>`}).join('');$('cAll').hidden=CR.length<=cn}
 function catq(){clearTimeout(ct);const q=$('q').value.trim(),n=++cs;if(q.length<2||!ready){CR=[];$('cat').hidden=$('mine').hidden=true;return}
-  $('cat').hidden=$('mine').hidden=false;if(!KEYS.tmdb){$('cM').textContent='Pon tu clave de TMDB en Ajustes para buscar en el catálogo.';return}
+  $('cat').hidden=$('mine').hidden=false;if(!KEYS.tmdb){$('cM').textContent='Pon tu clave de TMDB en Ajustes > Claves y sesión para buscar en el catálogo.';return}
   ct=setTimeout(async()=>{$('cM').textContent='Buscando…';try{let L;if(/\btt\d{7,}\b/.test(q))L=(await search({title:q})).L;else L=((await tm('/search/multi',{query:q})).results||[]).filter(m=>m.media_type==='movie'||m.media_type==='tv').map(m=>cd(m,m.media_type==='tv'?'tv':'film'));
     if(n!==cs)return;CR=L;cn=5;$('cM').textContent=L.length?'':'Sin resultados en el catálogo.';drawCat()}catch(e){if(n===cs){CR=[];drawCat();$('cM').textContent=tErr(e)}}},350)}
 $('cAll').onclick=()=>{cn=40;drawCat()};
@@ -395,7 +402,7 @@ async function run(L,label,fn){busy=true;stop=false;let n=0,err=null,i=0;$('note
 const match=async x=>{const{L,exact}=await search(x),cur=get(x.id);if(!cur)return;if(!L.length)return put({...cur,nf:true});const d=await detail(L[0]),c=get(x.id);if(c)await put({...c,...d,title:exact?d.title:c.title,nf:false})};
 $('noteB').onclick=()=>{if(busy){stop=true;$('noteB').disabled=true;return}if(nMode==='key')return openSet();run(lacking(),'Buscando fichas',match)};
 function openSet(){$('k-tmdb').value=KEYS.tmdb||'';$('k-omdb').value=KEYS.omdb||'';$('kM').textContent='';$('kOut').hidden=!api.out;$('kProv').disabled=busy||!items.some(x=>x.tmdb);$('dSet').showModal()}
-$('bSet').onclick=openSet;$('dSet').addEventListener('close',()=>{$('k-tmdb').value=$('k-omdb').value=''});
+$('bSet').onclick=()=>{$('dMenu').close();openSet()};$('dSet').addEventListener('close',()=>{$('k-tmdb').value=$('k-omdb').value=''});
 $('kSave').onclick=async()=>{const K={tmdb:$('k-tmdb').value.trim(),omdb:$('k-omdb').value.trim()},old=KEYS;KEYS=K;$('kM').textContent='Comprobando…';try{if(K.tmdb)await tm('/configuration');await api.keys(K);$('kM').textContent='Guardadas.';tried=false;render();auto();catq()}catch(e){KEYS=old;$('kM').textContent=e?.code?tErr(e):'No se han podido guardar.'}};
 $('kProv').onclick=()=>{$('dSet').close();run(items.filter(x=>x.tmdb&&x.status!=='seen'),'Actualizando plataformas',async x=>{const d=await detail(x),c=get(x.id);if(c)await put({...c,platforms:d.platforms,provAt:d.provAt,vote:d.vote,imdbR:d.imdbR||c.imdbR||null})})};
 $('kOut').onclick=()=>api.out().then(()=>location.reload());
@@ -457,19 +464,21 @@ $('exB').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const
 /* sorteo */
 function pick(){const L=shown(),P=L.filter(x=>x.id!==rnd);const x=(P.length?P:L)[Math.floor(Math.random()*(P.length||L.length))];if(!x)return;rnd=x.id;$('rp').style.cssText=pic(x,'w500')?pstyle(x,'w500')+';aspect-ratio:2/3;width:min(100%,240px);margin:auto':look(x);$('rp').innerHTML=pic(x,'w500')?'':`<span class="pt">${esc(x.title)}</span><strong>${x.year||''}</strong>`;
   $('rm').textContent=[x.title+(x.year?` (${x.year})`:''),x.director,x.countries?.join(', '),x.genres?.join(', '),x.runtime&&x.runtime+' min',x.platforms?.join(', ')].filter(Boolean).join(' · ')+(x.overview?'. '+x.overview:'');$('rAgain').disabled=L.length<2;if(!$('dRn').open)$('dRn').showModal()}
-$('bRnd').onclick=pick;$('rAgain').onclick=pick;$('rOpen').onclick=()=>{$('dRn').close();const x=get(rnd);if(x)openItem(x)};
+$('bRnd').onclick=()=>{$('dMenu').close();pick()};$('rAgain').onclick=pick;$('rOpen').onclick=()=>{$('dRn').close();const x=get(rnd);if(x)openItem(x)};
 
 const clr=()=>{const s=F.s,o=F.open,r=F.sort;F={...F0(),s,open:o,sort:r};pq='';if($('cSr'))$('cSr').value='';$('q').value='';catq();render()};
 const openIm=()=>{$('dIm').showModal()};
-$('bAdd').onclick=()=>{if(!KEYS.tmdb)return openSet();$('q').focus();toast('Escribe el título y elige el resultado')};$('bImp').onclick=openIm;$('bExp').onclick=openEx;
-$('eB').onclick=e=>({imp:openIm,add:()=>$('bAdd').click(),addq:()=>$('bAdd').click(),clr})[e.target.dataset.do]?.();
+const goAdd=()=>{if(!KEYS.tmdb)return openSet();$('q').focus();toast('Escribe el título y elige el resultado')};$('bImp').onclick=()=>{$('dMenu').close();openIm()};$('bExp').onclick=()=>{$('dMenu').close();openEx()};
+$('bGear').onclick=()=>{$('dMenu').showModal();$('dMenu').scrollTop=0};$('dMenu').addEventListener('click',e=>{if(e.target===$('dMenu'))$('dMenu').close()});
+$('actB').onclick=()=>{F.s='todo';max=120;clr()};
+$('eB').onclick=e=>({imp:openIm,add:goAdd,clr})[e.target.dataset.do]?.();
 $('q').oninput=e=>{F.q=e.target.value;max=120;later();catq()};
 $('seg').onclick=e=>{if(e.target.dataset.s){F.s=e.target.dataset.s;max=120;render()}};
 $('sort').onchange=e=>{F.sort=e.target.value;render()};
 $('bF').onclick=()=>{F.open=!F.open;render()};
 $('more').onclick=()=>{max+=120;render()};
 $('grid').onclick=e=>{const p=e.target.closest('[data-e]'),v=e.target.closest('[data-v]');if(p)openItem(get(p.dataset.e));if(v)toggle(v.dataset.v)};
-$('pan').onclick=e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;if(D.dd){open_=open_===D.dd?'':D.dd;panel()}else if(D.off!=null){delete F[D.k][D.off];max=120;render()}else if(D.ty!=null){F.t=D.ty?{[D.ty]:1}:{};max=120;render()}else if(b.id==='fSee'){F.open=false;render();$('bar').scrollIntoView()}else if(b.id==='fClr')clr()};
+$('pan').onclick=e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;if(D.dd){open_=open_===D.dd?'':D.dd;panel()}else if(D.off!=null){delete F[D.k][D.off];max=120;render()}else if(D.ty!=null){F.t=D.ty?{[D.ty]:1}:{};max=120;render()}else if(b.id==='fSee'){$('dMenu').close();scrollTo(0,0)}else if(b.id==='fClr')clr()};
 $('pan').onchange=e=>{const D=e.target.dataset;if(D.val!=null){if(e.target.checked)F[D.k][D.val]=1;else delete F[D.k][D.val];if(D.k==='c'&&pq){pq='';$('cSr').value=''}max=120;render()}};
 $('pan').oninput=e=>{const t=e.target,k=t.dataset.r;if(t.id==='cSr'){pq=t.value;open_='c';syncL('c');return}if(!k)return;const[A,B]=lim(k),i=+t.id.at(-1);let a=+$(`r-${k}0`).value,b=+$(`r-${k}1`).value;if(a>b){if(i)b=a;else a=b;t.value=i?b:a}
   F[k]=a<=A&&b>=B?null:[a<=A?null:a,b>=B?null:b];syncR(k);max=120;later()};
@@ -485,7 +494,7 @@ function remote(sb){const ok=r=>{if(r.error)throw r.error;return r.data};return{
   save:async L=>ok(await sb.from('titulos').upsert(L.map(x=>({id:x.id,datos:clean(x),actualizado:new Date().toISOString()})),{onConflict:'user_id,id'})),
   del:async id=>ok(await sb.from('titulos').delete().eq('id',id)),
   keys:async k=>ok(await sb.from('ajustes').upsert({datos:k},{onConflict:'user_id'})),out:()=>sb.auth.signOut()}}
-async function load(){const d=await api.load();items=d.items.filter(x=>typeof x.title==='string'&&x.title);KEYS=d.keys;ready=true;for(const b of['bAdd','bImp','bExp','bSet'])$(b).disabled=false;render();auto()}
+async function load(){const d=await api.load();items=d.items.filter(x=>typeof x.title==='string'&&x.title);KEYS=d.keys;ready=true;for(const b of['bGear'])$(b).disabled=false;render();auto()}
 let tried=false;const auto=()=>{if(!tried&&KEYS.tmdb&&!busy&&lacking().length){tried=true;run(lacking(),'Buscando fichas',match)}};
 const bad=()=>{$('sum').textContent='No se ha podido cargar tu lista. Comprueba la conexión y vuelve a abrir la página.'};
 $('q').value='';render();
@@ -495,7 +504,7 @@ $('q').value='';render();
   $('fLog').onsubmit=async e=>{e.preventDefault();$('lM').textContent='Entrando…';const{error}=await sb.auth.signInWithPassword({email:$('l-mail').value.trim(),password:$('l-pass').value});if(error){$('lM').textContent='Correo o contraseña incorrectos, o no hay conexión.';return}$('dLog').close();$('dLog').remove();load().catch(bad)};
   const{data}=await sb.auth.getSession();if(!data.session){$('sum').textContent='Entra para ver tu lista';return $('dLog').showModal()}$('dLog').remove();await load()})().catch(bad);
 /* versión: al publicar un cambio, subir este número y el de version.json */
-const VER=12;
+const VER=13;
 async function fresh(){try{if(!location.protocol.startsWith('http')||document.querySelector('dialog[open]:not(#dLog)')||busy)return;const v=(await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v;
   if(!(v>VER)||sessionStorage.getItem('wl-v')===String(v))return;sessionStorage.setItem('wl-v',v);await fetch(location.href.split('#')[0],{cache:'reload'});location.reload()}catch{}}
 fresh();
