@@ -28,7 +28,7 @@ label{display:block;font-size:14px;color:var(--soft)}
 <style>
 header{background:var(--red);padding:18px 0 16px}
 header .top{display:flex;justify-content:space-between;align-items:start;gap:12px}
-#bGear{position:relative;flex:none;width:48px;height:48px;padding:0;border-radius:50%}#gDot{position:absolute;top:2px;right:2px;width:13px;height:13px;border-radius:50%;background:var(--acc);border:2px solid var(--red)}
+#bGear{position:relative;flex:none;width:48px;height:48px;padding:0;border-radius:50%}
 h1{font-size:clamp(38px,8vw,52px)}
 #sum{margin:2px 0 0;font-weight:600}
 header button{background:#8f0a20;border-color:#8f0a20}
@@ -37,16 +37,22 @@ header button{background:#8f0a20;border-color:#8f0a20}
 </style>
 <header><div class="wrap">
 <div class="top"><div><h1>Mi watchlist</h1><p id="sum">Cargando tu lista…</p></div>
-<button id="bGear" disabled aria-label="Ajustes y filtros" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M10.08 4.85L10.32 1.94L13.68 1.94L13.92 4.85L15.70 5.59L17.92 3.70L20.30 6.08L18.41 8.30L19.15 10.08L22.06 10.32L22.06 13.68L19.15 13.92L18.41 15.70L20.30 17.92L17.92 20.30L15.70 18.41L13.92 19.15L13.68 22.06L10.32 22.06L10.08 19.15L8.30 18.41L6.08 20.30L3.70 17.92L5.59 15.70L4.85 13.92L1.94 13.68L1.94 10.32L4.85 10.08L5.59 8.30L3.70 6.08L6.08 3.70L8.30 5.59Z"/><circle cx="12" cy="12" r="3.2"/></svg><i id="gDot" hidden></i></button></div>
+<button id="bGear" disabled aria-label="Ajustes" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M10.08 4.85L10.32 1.94L13.68 1.94L13.92 4.85L15.70 5.59L17.92 3.70L20.30 6.08L18.41 8.30L19.15 10.08L22.06 10.32L22.06 13.68L19.15 13.92L18.41 15.70L20.30 17.92L17.92 20.30L15.70 18.41L13.92 19.15L13.68 22.06L10.32 22.06L10.08 19.15L8.30 18.41L6.08 20.30L3.70 17.92L5.59 15.70L4.85 13.92L1.94 13.68L1.94 10.32L4.85 10.08L5.59 8.30L3.70 6.08L6.08 3.70L8.30 5.59Z"/><circle cx="12" cy="12" r="3.2"/></svg></button></div>
 <input id="q" type="search" name="buscar" autocomplete="off" placeholder="Busca una película o serie" aria-label="Buscar en tu lista y en el catálogo">
 </div></header>
 <style>
-#act{padding-top:14px;justify-content:space-between}#act button{min-height:40px;padding:5px 14px}
+#tb{display:flex;align-items:center;gap:10px;padding-top:14px}
+#seg{display:flex;flex:1;max-width:420px;border:0;border-radius:99px;background:var(--panel);padding:3px}
+#seg button{flex:1;border:0;border-radius:99px;background:none;min-height:44px;padding:6px 10px}
+#seg button[aria-pressed=true]{background:#57293a;color:var(--acc)}
+.ib{position:relative;flex:none;width:50px;height:50px;padding:0;border:0;border-radius:50%;background:var(--panel);display:grid;place-items:center}
+.ib svg{width:25px;height:25px;display:block}#bRnd{color:var(--acc)}
+.ib select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0}.ib:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+#fN{position:absolute;top:-5px;right:-5px;min-width:23px;height:23px;padding:0 6px;border-radius:99px;background:var(--acc);color:#1c0a11;font-size:14px;line-height:23px;font-weight:700;text-align:center}
 main{padding-top:16px}
 .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{border:0;border-radius:0;background:none;padding:8px 13px}
 .seg button[aria-pressed=true]{background:var(--ink);color:#1c0a11}
-#pan{padding-top:18px}
 #pan h3{font-size:15px;margin:14px 0 6px}#pan h3:first-child{margin-top:0}
 #pan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px 32px;align-items:start}
 #pan .ft{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:6px}#pan h3{margin:0}#pan output{font-weight:600;color:var(--acc)}
@@ -70,7 +76,10 @@ main{padding-top:16px}
 #note p{margin:0;flex:1 1 240px}
 </style>
 <div class="wrap">
-<div id="act" class="row" hidden><span id="actT"></span><button id="actB">Quitar</button></div>
+<div id="tb"><div id="seg" role="group" aria-label="Tipo"><button data-ty="Película">Películas</button><button data-ty="Serie">Series</button></div>
+<button id="bRnd" class="ib" aria-label="Elige por mí" title="Elige por mí"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.5 4.5Q10.62 11.88 18.0 13Q10.62 14.12 9.5 21.5Q8.38 14.12 1.0 13Q8.38 11.88 9.5 4.5ZM18.5 1Q19.03 4.47 22.5 5Q19.03 5.53 18.5 9Q17.97 5.53 14.5 5Q17.97 4.47 18.5 1ZM19.5 15.3Q19.92 18.08 22.7 18.5Q19.92 18.92 19.5 21.7Q19.08 18.92 16.3 18.5Q19.08 18.08 19.5 15.3Z"/></svg></button>
+<div class="ib" title="Ordenar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v16M2.5 16.5 6 20l3.500-3.500M12 5h9.500M12 10h7.500M12 15h5M12 20h2.500"/></svg><select id="sort" aria-label="Ordenar por"><option value="added">Añadidas hace poco</option><option value="prio">Prioridad</option><option value="title">Título</option><option value="new">Más recientes</option><option value="old">Más antiguas</option><option value="short">Más cortas</option><option value="imdb">Mejor valoradas</option><option value="rate">Mi nota</option></select></div>
+<button id="bF" class="ib" aria-label="Filtros" aria-haspopup="dialog" title="Filtros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.500h18l-7 8.500v7l-4-2.500v-4.500Z"/></svg><i id="fN" hidden style="font-style:normal"></i></button></div>
 <div id="note" hidden><p id="noteT"></p><div class="row"><button id="noteB" class="main"></button></div></div>
 <style>
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 12px;padding-bottom:20px}
@@ -154,17 +163,13 @@ button.play span{background:#1c0a11e6;padding:10px 18px;border-radius:8px}
 </style>
 <dialog id="dFi" aria-label="Ficha"><div id="fTop"><button id="fBack">Volver</button><button data-x>Cerrar</button></div><div id="fB"></div></dialog>
 <style>
-#dMenu .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}#dMenu h2{margin:0}
-#dMenu .mi{margin-top:16px}#dMenu .mi>span,#dMenu .mi>label{display:block;font-size:15px;color:var(--soft);margin-bottom:6px}
-#dMenu .seg button{flex:1}#sort{width:100%}#bF{width:100%;justify-content:space-between}
-#bF::after{content:"";width:9px;height:9px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-3px,-3px)}#bF[aria-expanded=true]::after{transform:rotate(225deg) translate(-3px,-3px)}
-#mOps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:20px;padding-top:20px;border-top:1px solid var(--line)}
+.dt{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.dt h2{margin:0}
+#mOps{display:grid;gap:8px}#mOps button{justify-content:flex-start;min-height:52px}
+#dFil .seg button{flex:1}
 </style>
-<dialog id="dMenu" aria-label="Ajustes y filtros"><div class="top"><h2>Ajustes</h2><button data-x>Cerrar</button></div>
-<div class="mi"><span>Mostrar</span><div class="seg" id="seg" role="group" aria-label="Estado"><button data-s="todo">Por ver</button><button data-s="seen">Vistas</button><button data-s="all">Todas</button></div></div>
-<div class="mi"><label for="sort">Ordenar por</label><select id="sort" aria-label="Ordenar por"><option value="added">Añadidas hace poco</option><option value="prio">Prioridad</option><option value="title">Título</option><option value="new">Más recientes</option><option value="old">Más antiguas</option><option value="short">Más cortas</option><option value="imdb">Mejor valoradas</option><option value="rate">Mi nota</option></select></div>
-<div class="mi"><button id="bF" aria-expanded="false" aria-controls="pan">Filtros</button><section id="pan" hidden aria-label="Filtros"></section></div>
-<div id="mOps"><button id="bRnd">Elige por mí</button><button id="bImp">Importar</button><button id="bExp">Exportar</button><button id="bSet">Claves y sesión</button></div></dialog>
+<dialog id="dMenu" aria-label="Ajustes"><div class="dt"><h2>Ajustes</h2><button data-x>Cerrar</button></div>
+<div id="mOps"><button id="bImp">Importar</button><button id="bExp">Exportar</button><button id="bSet">Claves y sesión</button></div></dialog>
+<dialog id="dFil" aria-label="Filtros"><div class="dt"><h2>Filtros</h2><button data-x>Cerrar</button></div><section id="pan"></section></dialog>
 <dialog id="dIm"><h2>Importar</h2>
 <p class="hint">Vale la página de tu lista de JustWatch guardada como .html o .mht, un CSV de Letterboxd o IMDb, o una copia .json de esta aplicación.</p>
 <label>Archivos<input id="i-file" type="file" multiple></label>
@@ -197,7 +202,7 @@ const list=s=>[...new Set((Array.isArray(s)?s:String(s??'').split(',')).map(x=>S
 const num=x=>{const n=parseInt(x,10);return n>0?n:null};
 const NONE='Sin dato';
 let items=[],ready=false,KEYS={},api=null,max=120,pend=[],undo=null,rnd=null,busy=false,stop=false;
-const F0=()=>({q:'',s:'todo',sort:'added',open:false,c:{},g:{},p:{},t:{},y:null,v:null,m:null});
+const F0=()=>({q:'',s:'todo',sort:'added',c:{},g:{},p:{},t:{},y:null,v:null,m:null});
 let F=F0();try{F={...F0(),...JSON.parse(localStorage.getItem('wl-f2')||'{}'),q:''}}catch{}
 
 const GROUPS=[['t','Tipo',x=>[x.type==='tv'?'Serie':'Película']],['g','Género',x=>x.genres],['c','País de producción',x=>x.countries],['p','Plataforma',x=>x.platforms]];
@@ -211,7 +216,7 @@ function pass(x,skip){
     if(v.some(k=>st[k]===-1)||inc.length&&!inc.some(k=>v.includes(k)))return false}
   return true}
 const by={added:(a,b)=>(b.added||0)-(a.added||0),prio:(a,b)=>(b.prio||0)-(a.prio||0)||(b.added||0)-(a.added||0),title:(a,b)=>a.title.localeCompare(b.title,'es'),new:(a,b)=>(b.year||0)-(a.year||0),old:(a,b)=>(a.year||9999)-(b.year||9999),short:(a,b)=>(a.runtime||9999)-(b.runtime||9999),imdb:(a,b)=>(b.imdbR||b.vote||0)-(a.imdbR||a.vote||0),rate:(a,b)=>(b.rating||0)-(a.rating||0)};
-const nF=()=>GROUPS.reduce((n,g)=>n+Object.values(F[g[0]]).filter(Boolean).length,0)+Object.keys(RNG).filter(k=>F[k]).length;
+const nF=()=>(F.s!=='todo')+GROUPS.filter(g=>g[0]!=='t').reduce((n,g)=>n+Object.values(F[g[0]]).filter(Boolean).length,0)+Object.keys(RNG).filter(k=>F[k]).length;
 
 const PAL=[['#e8452c','#ffd23f','#1c0a11'],['#0f5c6e','#ff8a5b','#fff'],['#f4b400','#d7263d','#1c0a11'],['#f3e3d3','#c8102e','#1c0a11'],['#3b2a7a','#ff5fa2','#fff'],['#12363a','#e7c24a','#fff'],['#ff9fb2','#7a0b2a','#1c0a11'],['#26262e','#e8452c','#fff'],['#86c5d8','#f3e3d3','#1c0a11']];
 function look(x){let h=7;for(const c of x.title)h=(h*31+c.codePointAt(0))>>>0;const p=PAL[h%PAL.length],k=(h>>>5)%3,a=20+(h>>>8)%60;
@@ -227,12 +232,12 @@ const hm=n=>n<60?n+' min':Math.floor(n/60)+' h'+(n%60?' '+n%60+' min':'');
 function lim(k){if(k==='v')return[0,10,.5];if(k==='m')return[0,CAP,5];const Y=items.map(x=>x.year).filter(Boolean);return Y.length?[Math.min(...Y),Math.max(...Y),1]:[1900,new Date().getFullYear(),1]}
 const say=(k,n)=>k==='m'?hm(n):k==='v'?String(n).replace('.',','):String(n);
 let open_='',pq='',lims='';
-function panel(){const P=$('pan');P.hidden=!F.open;if(!F.open)return;
+function panel(){const P=$('pan');if(!$('dFil').open)return;
   const sig=Object.keys(RNG).map(k=>lim(k).join()).join('|');
   if(!P.firstChild||sig!==lims){lims=sig;P.innerHTML=
-    dual('y')+pickBox('g')+dual('v')+`<section><div class="ft"><h3>País de producción</h3></div><input id="cSr" type="search" autocomplete="off" placeholder="Busca un país" aria-label="Buscar país" aria-expanded="false" aria-controls="dl-c"><div class="dl" id="dl-c" hidden></div><div class="sel" id="sel-c"></div></section>`+dual('m')+pickBox('p')+`<section><div class="ft"><h3>Tipo</h3></div><div class="seg" style="width:max-content"><button data-ty="">Todo</button><button data-ty="Película">Películas</button><button data-ty="Serie">Series</button></div></section><section class="row"><button id="fSee" class="main"></button><button id="fClr">Quitar filtros</button></section>`}
+    `<section><div class="ft"><h3>Mostrar</h3></div><div class="seg"><button data-s="todo">Por ver</button><button data-s="seen">Vistas</button><button data-s="all">Todas</button></div></section>`+dual('y')+pickBox('g')+dual('v')+`<section><div class="ft"><h3>País de producción</h3></div><input id="cSr" type="search" autocomplete="off" placeholder="Busca un país" aria-label="Buscar país" aria-expanded="false" aria-controls="dl-c"><div class="dl" id="dl-c" hidden></div><div class="sel" id="sel-c"></div></section>`+dual('m')+pickBox('p')+`<section class="row"><button id="fSee" class="main"></button><button id="fClr">Quitar filtros</button></section>`}
   for(const k in RNG)syncR(k);for(const k of['g','c','p'])syncL(k);
-  for(const b of P.querySelectorAll('[data-ty]'))b.setAttribute('aria-pressed',b.dataset.ty?!!F.t[b.dataset.ty]:!Object.keys(F.t).length);$('fClr').disabled=!nF();const N=shown().length;$('fSee').textContent=N===1?'Ver 1 título':`Ver ${N} títulos`}
+  for(const b of P.querySelectorAll('[data-s]'))b.setAttribute('aria-pressed',b.dataset.s===F.s);$('fClr').disabled=!nF();const N=shown().length;$('fSee').textContent=N===1?'Ver 1 título':`Ver ${N} títulos`}
 const dual=k=>{const[a,b,s]=lim(k);return `<section><div class="ft"><h3>${RNG[k][0]}</h3><output id="o-${k}"></output></div><div class="hist" id="h-${k}" aria-hidden="true"></div><div class="dual" id="d-${k}">${['Desde','Hasta'].map((t,i)=>`<input type="range" id="r-${k}${i}" data-r="${k}" min="${a}" max="${b}" step="${s}" aria-label="${RNG[k][0]}: ${t.toLowerCase()}">`).join('')}</div><div class="ends" aria-hidden="true"><span>${say(k,a)}</span><span>${say(k,b)}${k==='m'?' o más':''}</span></div></section>`};
 const pickBox=k=>`<section class="dd"><div class="ft"><h3>${GROUPS.find(g=>g[0]===k)[1]}</h3></div><button data-dd="${k}" aria-expanded="false" aria-controls="dl-${k}"><span id="t-${k}"></span></button><div class="dl" id="dl-${k}" hidden></div><div class="sel" id="sel-${k}"></div></section>`;
 function syncR(k){const[A,B]=lim(k),a=F[k]?.[0]??A,b=F[k]?.[1]??B,i0=$(`r-${k}0`),i1=$(`r-${k}1`),top=k==='m'&&F[k]?.[1]==null;if(document.activeElement!==i0||+i0.value!==a)i0.value=a;if(document.activeElement!==i1||+i1.value!==b)i1.value=b;
@@ -255,10 +260,9 @@ function render(){
   try{localStorage.setItem('wl-f2',JSON.stringify({...F,q:''}))}catch{}
   const L=shown(),todo=items.filter(x=>x.status!=='seen').length;
   if(ready)$('sum').textContent=`${todo} por ver`;
-  for(const b of $('seg').children)b.setAttribute('aria-pressed',b.dataset.s===F.s);
-  $('sort').value=F.sort;$('bF').textContent='Filtros'+(nF()?` (${nF()})`:'');$('bF').setAttribute('aria-expanded',F.open);
+  for(const b of $('seg').children)b.setAttribute('aria-pressed',!!F.t[b.dataset.ty]);
+  $('sort').value=F.sort;const nf=nF();$('fN').hidden=!nf;$('fN').textContent=nf;$('bF').setAttribute('aria-label',nf?`Filtros, ${nf} ${nf===1?'activo':'activos'}`:'Filtros');
   $('bRnd').disabled=!L.length;panel();
-  const nf=nF(),fx=[F.s==='seen'?'Vistas':F.s==='all'?'Todas':'',nf?`${nf} ${nf===1?'filtro':'filtros'}`:''].filter(Boolean);$('act').hidden=!ready||!fx.length;$('gDot').hidden=!fx.length;$('actT').textContent=`${fx.join(' · ')} · ${L.length} ${L.length===1?'título':'títulos'}`;
   $('grid').innerHTML=L.slice(0,max).map(card).join('');$('more').hidden=L.length<=max;
   const em=ready&&!L.length&&!(F.q&&KEYS.tmdb&&items.length);$('empty').hidden=!em;
   if(em){const none=!items.length;$('eT').textContent=none?'Tu lista está vacía':'No hay nada con esa búsqueda';
@@ -464,21 +468,21 @@ $('exB').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const
 /* sorteo */
 function pick(){const L=shown(),P=L.filter(x=>x.id!==rnd);const x=(P.length?P:L)[Math.floor(Math.random()*(P.length||L.length))];if(!x)return;rnd=x.id;$('rp').style.cssText=pic(x,'w500')?pstyle(x,'w500')+';aspect-ratio:2/3;width:min(100%,240px);margin:auto':look(x);$('rp').innerHTML=pic(x,'w500')?'':`<span class="pt">${esc(x.title)}</span><strong>${x.year||''}</strong>`;
   $('rm').textContent=[x.title+(x.year?` (${x.year})`:''),x.director,x.countries?.join(', '),x.genres?.join(', '),x.runtime&&x.runtime+' min',x.platforms?.join(', ')].filter(Boolean).join(' · ')+(x.overview?'. '+x.overview:'');$('rAgain').disabled=L.length<2;if(!$('dRn').open)$('dRn').showModal()}
-$('bRnd').onclick=()=>{$('dMenu').close();pick()};$('rAgain').onclick=pick;$('rOpen').onclick=()=>{$('dRn').close();const x=get(rnd);if(x)openItem(x)};
+$('bRnd').onclick=pick;$('rAgain').onclick=pick;$('rOpen').onclick=()=>{$('dRn').close();const x=get(rnd);if(x)openItem(x)};
 
-const clr=()=>{const s=F.s,o=F.open,r=F.sort;F={...F0(),s,open:o,sort:r};pq='';if($('cSr'))$('cSr').value='';$('q').value='';catq();render()};
+const clr=all=>{const t=F.t,r=F.sort;F={...F0(),sort:r,t:all?{}:t};max=120;pq='';if($('cSr'))$('cSr').value='';$('q').value='';catq();render()};
 const openIm=()=>{$('dIm').showModal()};
 const goAdd=()=>{if(!KEYS.tmdb)return openSet();$('q').focus();toast('Escribe el título y elige el resultado')};$('bImp').onclick=()=>{$('dMenu').close();openIm()};$('bExp').onclick=()=>{$('dMenu').close();openEx()};
 $('bGear').onclick=()=>{$('dMenu').showModal();$('dMenu').scrollTop=0};$('dMenu').addEventListener('click',e=>{if(e.target===$('dMenu'))$('dMenu').close()});
-$('actB').onclick=()=>{F.s='todo';max=120;clr()};
-$('eB').onclick=e=>({imp:openIm,add:goAdd,clr})[e.target.dataset.do]?.();
+for(const i of['dFil'])$(i).addEventListener('click',e=>{if(e.target===$(i))$(i).close()});$('dFil').addEventListener('close',()=>{open_=''});
+$('eB').onclick=e=>({imp:openIm,add:goAdd,clr:()=>clr(1)})[e.target.dataset.do]?.();
 $('q').oninput=e=>{F.q=e.target.value;max=120;later();catq()};
-$('seg').onclick=e=>{if(e.target.dataset.s){F.s=e.target.dataset.s;max=120;render()}};
+$('seg').onclick=e=>{const t=e.target.dataset.ty;if(t){F.t=F.t[t]?{}:{[t]:1};max=120;render()}};
 $('sort').onchange=e=>{F.sort=e.target.value;render()};
-$('bF').onclick=()=>{F.open=!F.open;render()};
+$('bF').onclick=()=>{$('dFil').showModal();$('dFil').scrollTop=0;panel()};
 $('more').onclick=()=>{max+=120;render()};
 $('grid').onclick=e=>{const p=e.target.closest('[data-e]'),v=e.target.closest('[data-v]');if(p)openItem(get(p.dataset.e));if(v)toggle(v.dataset.v)};
-$('pan').onclick=e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;if(D.dd){open_=open_===D.dd?'':D.dd;panel()}else if(D.off!=null){delete F[D.k][D.off];max=120;render()}else if(D.ty!=null){F.t=D.ty?{[D.ty]:1}:{};max=120;render()}else if(b.id==='fSee'){$('dMenu').close();scrollTo(0,0)}else if(b.id==='fClr')clr()};
+$('pan').onclick=e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;if(D.dd){open_=open_===D.dd?'':D.dd;panel()}else if(D.off!=null){delete F[D.k][D.off];max=120;render()}else if(D.s){F.s=D.s;max=120;render()}else if(b.id==='fSee'){$('dFil').close();scrollTo(0,0)}else if(b.id==='fClr')clr()};
 $('pan').onchange=e=>{const D=e.target.dataset;if(D.val!=null){if(e.target.checked)F[D.k][D.val]=1;else delete F[D.k][D.val];if(D.k==='c'&&pq){pq='';$('cSr').value=''}max=120;render()}};
 $('pan').oninput=e=>{const t=e.target,k=t.dataset.r;if(t.id==='cSr'){pq=t.value;open_='c';syncL('c');return}if(!k)return;const[A,B]=lim(k),i=+t.id.at(-1);let a=+$(`r-${k}0`).value,b=+$(`r-${k}1`).value;if(a>b){if(i)b=a;else a=b;t.value=i?b:a}
   F[k]=a<=A&&b>=B?null:[a<=A?null:a,b>=B?null:b];syncR(k);max=120;later()};
@@ -504,7 +508,7 @@ $('q').value='';render();
   $('fLog').onsubmit=async e=>{e.preventDefault();$('lM').textContent='Entrando…';const{error}=await sb.auth.signInWithPassword({email:$('l-mail').value.trim(),password:$('l-pass').value});if(error){$('lM').textContent='Correo o contraseña incorrectos, o no hay conexión.';return}$('dLog').close();$('dLog').remove();load().catch(bad)};
   const{data}=await sb.auth.getSession();if(!data.session){$('sum').textContent='Entra para ver tu lista';return $('dLog').showModal()}$('dLog').remove();await load()})().catch(bad);
 /* versión: al publicar un cambio, subir este número y el de version.json */
-const VER=13;
+const VER=14;
 async function fresh(){try{if(!location.protocol.startsWith('http')||document.querySelector('dialog[open]:not(#dLog)')||busy)return;const v=(await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v;
   if(!(v>VER)||sessionStorage.getItem('wl-v')===String(v))return;sessionStorage.setItem('wl-v',v);await fetch(location.href.split('#')[0],{cache:'reload'});location.reload()}catch{}}
 fresh();
