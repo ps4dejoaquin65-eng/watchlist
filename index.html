@@ -232,7 +232,7 @@ function pstyle(x,w){const u=pic(x,w);return u?`background:#0b121c url(${u}) cen
 const IMDB='https://upload.wikimedia.org/wikipedia/commons/6/69/IMDB_Logo_2016.svg';
 const imdbL=v=>`<span class="nt"><img src="${IMDB}" alt="IMDb" width="32" height="16">${String(v).replace('.',',')}</span>`;
 function card(x){const seen=x.status==='seen',st=seen?[x.rating?'Tu nota: '+String(x.rating).replace('.',','):'Vista',fDate(x.date)].filter(Boolean).join(' · '):x.prio===2?'Imprescindible':x.prio?'Prioridad alta':'';
-  const f=[x.year,x.imdbR?imdbL(x.imdbR):x.vote?`<span class="nt">TMDB ${String(x.vote).replace('.',',')}</span>`:'',].filter(Boolean).join('<i>|</i>')+[x.runtime&&hm(x.runtime),x.type==='tv'&&'Serie'].filter(Boolean).map(z=>`<span class="nt">${z}</span>`).join('');
+  const f=[x.year,/* sin nota de IMDb se muestra la de TMDB con el mismo logo, por decisión del usuario; la ficha indica la fuente real */(x.imdbR||x.vote)?imdbL(x.imdbR||x.vote):'',].filter(Boolean).join('<i>|</i>')+[x.runtime&&hm(x.runtime),x.type==='tv'&&'Serie'].filter(Boolean).map(z=>`<span class="nt">${z}</span>`).join('');
   return `<article class="card"><button class="post" data-e="${esc(x.id)}" aria-label="${esc(x.title)}" style="${pstyle(x,'w342')}"></button><button class="ck" data-v="${esc(x.id)}" aria-pressed="${seen}" aria-label="${seen?'Volver a pendientes':'Marcar como vista'}: ${esc(x.title)}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></button><h3>${esc(x.title)}</h3><p class="fa">${f||'Sin ficha'}</p>${st?`<p class="st">${st}</p>`:''}${x.overview?`<p class="ov">${esc(x.overview)}</p>`:''}</article>`}
 
 const hm=n=>n<60?n+' min':Math.floor(n/60)+' h'+(n%60?' '+n%60+' min':'');
@@ -517,7 +517,7 @@ $('q').value='';render();
   $('fLog').onsubmit=async e=>{e.preventDefault();$('lM').textContent='Entrando…';const{error}=await sb.auth.signInWithPassword({email:$('l-mail').value.trim(),password:$('l-pass').value});if(error){$('lM').textContent='Correo o contraseña incorrectos, o no hay conexión.';return}$('dLog').close();$('dLog').remove();load().catch(bad)};
   const{data}=await sb.auth.getSession();if(!data.session){$('sum').textContent='Entra para ver tu lista';return $('dLog').showModal()}$('dLog').remove();await load()})().catch(bad);
 /* versión: al publicar un cambio, subir este número y el de version.json */
-const VER=16;
+const VER=17;
 async function fresh(){try{if(!location.protocol.startsWith('http')||document.querySelector('dialog[open]:not(#dLog)')||busy)return;const v=(await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v;
   if(!(v>VER)||sessionStorage.getItem('wl-v')===String(v))return;sessionStorage.setItem('wl-v',v);await fetch(location.href.split('#')[0],{cache:'reload'});location.reload()}catch{}}
 fresh();
