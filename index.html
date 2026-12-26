@@ -112,6 +112,8 @@ main{padding-top:16px}
 <div id="empty" hidden><h2 id="eT"></h2><p id="eP"></p><div class="row" id="eB"></div></div>
 <button id="more" hidden>Ver más</button></main>
 </div>
+<style>#up{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:20px;z-index:8;width:52px;height:52px;padding:0;border:0;border-radius:50%;background:var(--acc);color:#111924;box-shadow:0 3px 12px #0009}</style>
+<button id="up" hidden aria-label="Volver arriba"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.500 11.500 12 5l6.500 6.500"/></svg></button>
 <div id="toast" role="status" hidden><span id="tT"></span><button id="tB">Deshacer</button></div>
 <style>
 dialog{width:min(620px,calc(100vw - 20px));max-height:92dvh;overflow:auto;border:0;border-radius:14px;background:var(--head);color:var(--ink);padding:20px}
@@ -517,8 +519,12 @@ $('q').value='';render();
   $('dLog').oncancel=e=>e.preventDefault();
   $('fLog').onsubmit=async e=>{e.preventDefault();$('lM').textContent='Entrando…';const{error}=await sb.auth.signInWithPassword({email:$('l-mail').value.trim(),password:$('l-pass').value});if(error){$('lM').textContent='Correo o contraseña incorrectos, o no hay conexión.';return}$('dLog').close();$('dLog').remove();load().catch(bad)};
   const{data}=await sb.auth.getSession();if(!data.session){$('sum').textContent='Entra para ver tu lista';return $('dLog').showModal()}$('dLog').remove();await load()})().catch(bad);
+/* volver arriba: aparece al bajar unas 8 filas */
+const upSee=()=>{const c=$('grid').firstElementChild;$('up').hidden=!(c&&scrollY>8*(c.offsetHeight+18))};let upT=0;
+addEventListener('scroll',()=>{if(!upT)upT=requestAnimationFrame(()=>{upT=0;upSee()})},{passive:true});
+$('up').onclick=()=>{scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});$('up').hidden=true};
 /* versión: al publicar un cambio, subir este número y el de version.json */
-const VER=18;
+const VER=19;
 async function fresh(){try{if(!location.protocol.startsWith('http')||document.querySelector('dialog[open]:not(#dLog)')||busy)return;const v=(await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v;
   if(!(v>VER)||sessionStorage.getItem('wl-v')===String(v))return;sessionStorage.setItem('wl-v',v);await fetch(location.href.split('#')[0],{cache:'reload'});location.reload()}catch{}}
 fresh();
