@@ -127,8 +127,8 @@ dialog .end{margin-top:16px;justify-content:space-between}
 #prev label{display:flex;gap:10px;align-items:center;padding:4px 12px;color:var(--ink);font-size:15px;min-height:44px}
 input[type=checkbox]{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--acc)}
 .ex{border-top:1px solid var(--line);padding:14px 0}.ex p{margin:2px 0 10px;color:var(--soft);font-size:15px}
-#rp{aspect-ratio:3/2;width:100%;border-radius:8px;padding:18px;display:flex;flex-direction:column;justify-content:space-between}
-#rp .pt{font-size:40px;-webkit-line-clamp:4}
+#rp{aspect-ratio:2/3;width:min(100%,240px,34dvh);margin:0 auto 14px;border-radius:8px}
+#dRn{max-width:420px}#dRn h2{margin:0 0 4px;font-size:30px;overflow-wrap:anywhere}#rF{margin:0;font-size:16px;font-weight:600}#rm{margin:8px 0 18px;color:var(--soft);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 </style>
 <style>
 #dFi{width:min(960px,calc(100vw - 16px));max-width:none;height:94dvh;max-height:94dvh;padding:0;background:var(--bg)}
@@ -198,7 +198,7 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;flex:none;accent-color:
 <div class="ex" style="margin-top:16px"><img src="https://www.themoviedb.org/assets/2/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg" alt="TMDB" width="110" onerror="this.remove()"><p>This product uses the TMDB API but is not endorsed or certified by TMDB. Los datos de plataformas proceden de JustWatch.</p></div>
 <div class="row end"><button data-x>Cerrar</button></div></dialog>
 <dialog id="dLog"><form id="fLog"><h2>Mi watchlist</h2><label>Correo<input id="l-mail" type="email" required autocomplete="username"></label><label style="margin-top:10px">Contraseña<input id="l-pass" type="password" required autocomplete="current-password"></label><p id="lM" role="status"></p><button class="main">Entrar</button></form></dialog>
-<dialog id="dRn"><div id="rp"></div><p id="rm"></p><div class="row"><button id="rAgain" class="main">Otra</button><button id="rOpen">Abrir ficha</button><button data-x>Cerrar</button></div></dialog>
+<dialog id="dRn"><div id="rp"></div><h2 id="rT"></h2><p id="rF" class="fa"></p><p id="rm"></p><div class="row"><button id="rAgain" class="main">Otra</button><button id="rOpen">Abrir ficha</button><button data-x>Cerrar</button></div></dialog>
 <script src="config.js"></script><script src="vendor/supabase.js"></script>
 <script>
 {
@@ -480,8 +480,8 @@ $('exB').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const
   catch{$('exM').textContent='No se ha completado. Puedes copiar el contenido desde aquí:';$('exT').hidden=false;$('exT').value=data}};
 
 /* sorteo */
-function pick(){const L=shown(),P=L.filter(x=>x.id!==rnd);const x=(P.length?P:L)[Math.floor(Math.random()*(P.length||L.length))];if(!x)return;rnd=x.id;$('rp').style.cssText=pic(x,'w500')?pstyle(x,'w500')+';aspect-ratio:2/3;width:min(100%,240px);margin:auto':look(x);$('rp').innerHTML=pic(x,'w500')?'':`<span class="pt">${esc(x.title)}</span><strong>${x.year||''}</strong>`;
-  $('rm').textContent=[x.title+(x.year?` (${x.year})`:''),x.director,x.countries?.join(', '),x.genres?.join(', '),x.runtime&&x.runtime+' min',x.platforms?.join(', ')].filter(Boolean).join(' · ')+(x.overview?'. '+x.overview:'');$('rAgain').disabled=L.length<2;if(!$('dRn').open)$('dRn').showModal()}
+function pick(){const L=shown(),P=L.filter(x=>x.id!==rnd);const x=(P.length?P:L)[Math.floor(Math.random()*(P.length||L.length))];if(!x)return;rnd=x.id;const u=pic(x,'w500'),v=x.imdbR||x.vote;
+  $('rp').style.cssText=u?`background:#0b121c url(${u}) center/cover`:look(x);$('rT').textContent=x.title;$('rF').innerHTML=[x.year,v&&imdbL(v)].filter(Boolean).join('<i>|</i>');$('rm').textContent=x.overview||'';$('rAgain').disabled=L.length<2;if(!$('dRn').open)$('dRn').showModal();$('dRn').scrollTop=0}
 $('bRnd').onclick=pick;$('rAgain').onclick=pick;$('rOpen').onclick=()=>{$('dRn').close();const x=get(rnd);if(x)openItem(x)};
 
 const clr=all=>{const t=F.t,r=F.sort;F={...F0(),sort:r,t:all?{}:t};max=120;pq='';if($('cSr'))$('cSr').value='';$('q').value='';catq();render()};
@@ -526,7 +526,7 @@ const upSee=()=>{const c=$('grid').firstElementChild;$('up').hidden=!(c&&scrollY
 addEventListener('scroll',()=>{if(!upT)upT=requestAnimationFrame(()=>{upT=0;upSee()})},{passive:true});
 $('up').onclick=()=>{scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});$('up').hidden=true};
 /* versión: al publicar un cambio, subir este número y el de version.json */
-const VER=23;
+const VER=24;
 async function fresh(){try{if(!location.protocol.startsWith('http')||document.querySelector('dialog[open]:not(#dLog)')||busy)return;const v=(await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v;
   if(!(v>VER)||sessionStorage.getItem('wl-v')===String(v))return;sessionStorage.setItem('wl-v',v);await fetch(location.href.split('#')[0],{cache:'reload'});location.reload()}catch{}}
 fresh();
