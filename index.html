@@ -173,7 +173,7 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;flex:none;accent-color:
 <style>
 .dt{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.dt h2{margin:0}
 #mOps{display:grid;gap:8px}#mOps button{justify-content:flex-start;min-height:52px}
-#dFil .seg button{flex:1}
+#dFil .seg button{flex:1 1 auto}#dFil .seg button+button{border-left:1px solid var(--line)}
 </style>
 <dialog id="dMenu" aria-label="Ajustes"><div class="dt"><h2>Ajustes</h2><button data-x>Cerrar</button></div>
 <div id="mOps"><button id="bImp">Importar</button><button id="bExp">Exportar</button><button id="bSet">Claves y sesión</button></div></dialog>
@@ -211,10 +211,11 @@ const list=s=>[...new Set((Array.isArray(s)?s:String(s??'').split(',')).map(x=>S
 const num=x=>{const n=parseInt(x,10);return n>0?n:null};
 const NONE='Sin dato';
 let items=[],ready=false,KEYS={},api=null,max=120,pend=[],undo=null,rnd=null,busy=false,stop=false;
-const F0=()=>({q:'',s:'todo',sort:'added',c:{},g:{},p:{},t:{},y:null,v:null,m:null});
+const F0=()=>({q:'',s:'todo',sort:'added',c:{},g:{},p:{},t:{},o:{},y:null,v:null,m:null});
 let F=F0();try{F={...F0(),...JSON.parse(localStorage.getItem('wl-f2')||'{}'),q:''};if(F.sort==='rate')F.sort='added'}catch{}
 
-const GROUPS=[['t','Tipo',x=>[x.type==='tv'?'Serie':'Película']],['g','Género',x=>x.genres],['c','País de producción',x=>x.countries],['p','Plataforma',x=>x.platforms]];
+const PR=['Normal','Alta','Imprescindible'];
+const GROUPS=[['t','Tipo',x=>[x.type==='tv'?'Serie':'Película']],['g','Género',x=>x.genres],['c','País de producción',x=>x.countries],['p','Plataforma',x=>x.platforms],['o','Prioridad',x=>[PR[x.prio||0]]]];
 const RNG={y:['Año de estreno',x=>x.year],v:['Puntuación',x=>x.imdbR||x.vote],m:['Duración',x=>x.runtime]},CAP=240;
 const vals=(g,x)=>{const v=g[2](x)||[];return v.length?v:[NONE]};
 function pass(x,skip){
@@ -246,9 +247,9 @@ let open_='',pq='',lims='';
 function panel(){const P=$('pan');if(!$('dFil').open)return;
   const sig=Object.keys(RNG).map(k=>lim(k).join()).join('|');
   if(!P.firstChild||sig!==lims){lims=sig;P.innerHTML=
-    `<section><div class="ft"><h3>Mostrar</h3></div><div class="seg"><button data-s="todo">Por ver</button><button data-s="seen">Vistas</button><button data-s="all">Todas</button></div></section>`+dual('y')+pickBox('g')+dual('v')+`<section><div class="ft"><h3>País de producción</h3></div><input id="cSr" type="search" autocomplete="off" placeholder="Busca un país" aria-label="Buscar país" aria-expanded="false" aria-controls="dl-c"><div class="dl" id="dl-c" hidden></div><div class="sel" id="sel-c"></div></section>`+dual('m')+pickBox('p')+`<section class="row"><button id="fSee" class="main"></button><button id="fClr">Quitar filtros</button></section>`}
+    `<section><div class="ft"><h3>Mostrar</h3></div><div class="seg"><button data-s="todo">Por ver</button><button data-s="seen">Vistas</button><button data-s="all">Todas</button></div></section><section><div class="ft"><h3>Prioridad</h3><output id="o-o"></output></div><div class="seg" role="group" aria-label="Prioridad, puedes elegir varias">${[2,1,0].map(i=>`<button data-pr="${PR[i]}">${PR[i]}</button>`).join('')}</div></section>`+dual('y')+pickBox('g')+dual('v')+`<section><div class="ft"><h3>País de producción</h3></div><input id="cSr" type="search" autocomplete="off" placeholder="Busca un país" aria-label="Buscar país" aria-expanded="false" aria-controls="dl-c"><div class="dl" id="dl-c" hidden></div><div class="sel" id="sel-c"></div></section>`+dual('m')+pickBox('p')+`<section class="row"><button id="fSee" class="main"></button><button id="fClr">Quitar filtros</button></section>`}
   for(const k in RNG)syncR(k);for(const k of['g','c','p'])syncL(k);
-  for(const b of P.querySelectorAll('[data-s]'))b.setAttribute('aria-pressed',b.dataset.s===F.s);$('fClr').disabled=!nF();const N=shown().length;$('fSee').textContent=N===1?'Ver 1 título':`Ver ${N} títulos`}
+  for(const b of P.querySelectorAll('[data-pr]'))b.setAttribute('aria-pressed',!!F.o[b.dataset.pr]);$('o-o').textContent=Object.keys(F.o).length?'':'Todas';for(const b of P.querySelectorAll('[data-s]'))b.setAttribute('aria-pressed',b.dataset.s===F.s);$('fClr').disabled=!nF();const N=shown().length;$('fSee').textContent=N===1?'Ver 1 título':`Ver ${N} títulos`}
 const dual=k=>{const[a,b,s]=lim(k);return `<section><div class="ft"><h3>${RNG[k][0]}</h3><output id="o-${k}"></output></div><div class="hist" id="h-${k}" aria-hidden="true"></div><div class="dual" id="d-${k}">${['Desde','Hasta'].map((t,i)=>`<input type="range" id="r-${k}${i}" data-r="${k}" min="${a}" max="${b}" step="${s}" aria-label="${RNG[k][0]}: ${t.toLowerCase()}">`).join('')}</div><div class="ends" aria-hidden="true"><span>${say(k,a)}</span><span>${say(k,b)}${k==='m'?' o más':''}</span></div></section>`};
 const pickBox=k=>`<section class="dd"><div class="ft"><h3>${GROUPS.find(g=>g[0]===k)[1]}</h3></div><button data-dd="${k}" aria-expanded="false" aria-controls="dl-${k}"><span id="t-${k}"></span></button><div class="dl" id="dl-${k}" hidden></div><div class="sel" id="sel-${k}"></div></section>`;
 function syncR(k){const[A,B]=lim(k),a=F[k]?.[0]??A,b=F[k]?.[1]??B,i0=$(`r-${k}0`),i1=$(`r-${k}1`),top=k==='m'&&F[k]?.[1]==null;if(document.activeElement!==i0||+i0.value!==a)i0.value=a;if(document.activeElement!==i1||+i1.value!==b)i1.value=b;
@@ -495,7 +496,7 @@ $('sort').onchange=e=>{F.sort=e.target.value;render()};
 $('bF').onclick=()=>{$('dFil').showModal();$('dFil').scrollTop=0;panel()};
 $('more').onclick=()=>{max+=120;render()};
 $('grid').onclick=e=>{const p=e.target.closest('[data-e]'),v=e.target.closest('[data-v]');if(p)openItem(get(p.dataset.e));if(v)toggle(v.dataset.v)};
-$('pan').onclick=e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;if(D.dd){open_=open_===D.dd?'':D.dd;panel()}else if(D.off!=null){delete F[D.k][D.off];max=120;render()}else if(D.s){F.s=D.s;max=120;render()}else if(b.id==='fSee'){$('dFil').close();scrollTo(0,0)}else if(b.id==='fClr')clr()};
+$('pan').onclick=e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;if(D.dd){open_=open_===D.dd?'':D.dd;panel()}else if(D.off!=null){delete F[D.k][D.off];max=120;render()}else if(D.pr){if(F.o[D.pr])delete F.o[D.pr];else F.o[D.pr]=1;max=120;render()}else if(D.s){F.s=D.s;max=120;render()}else if(b.id==='fSee'){$('dFil').close();scrollTo(0,0)}else if(b.id==='fClr')clr()};
 $('pan').onchange=e=>{const D=e.target.dataset;if(D.val!=null){if(e.target.checked)F[D.k][D.val]=1;else delete F[D.k][D.val];if(D.k==='c'&&pq){pq='';$('cSr').value=''}max=120;render()}};
 $('pan').oninput=e=>{const t=e.target,k=t.dataset.r;if(t.id==='cSr'){pq=t.value;open_='c';syncL('c');return}if(!k)return;const[A,B]=lim(k),i=+t.id.at(-1);let a=+$(`r-${k}0`).value,b=+$(`r-${k}1`).value;if(a>b){if(i)b=a;else a=b;t.value=i?b:a}
   F[k]=a<=A&&b>=B?null:[a<=A?null:a,b>=B?null:b];syncR(k);max=120;later()};
@@ -525,7 +526,7 @@ const upSee=()=>{const c=$('grid').firstElementChild;$('up').hidden=!(c&&scrollY
 addEventListener('scroll',()=>{if(!upT)upT=requestAnimationFrame(()=>{upT=0;upSee()})},{passive:true});
 $('up').onclick=()=>{scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});$('up').hidden=true};
 /* versión: al publicar un cambio, subir este número y el de version.json */
-const VER=22;
+const VER=23;
 async function fresh(){try{if(!location.protocol.startsWith('http')||document.querySelector('dialog[open]:not(#dLog)')||busy)return;const v=(await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v;
   if(!(v>VER)||sessionStorage.getItem('wl-v')===String(v))return;sessionStorage.setItem('wl-v',v);await fetch(location.href.split('#')[0],{cache:'reload'});location.reload()}catch{}}
 fresh();
